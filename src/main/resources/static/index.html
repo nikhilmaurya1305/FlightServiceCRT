@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Flight Management System</title>
+
+    <style>
+
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body{
+            background: #f0f4f8;
+            padding: 20px;
+        }
+
+        h1{
+            text-align: center;
+            color: #1e3a8a;
+            margin-bottom: 30px;
+        }
+
+        .container{
+            background: white;
+            padding: 20px;
+            margin: 20px auto;
+            width: 90%;
+            max-width: 1000px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h2{
+            margin-bottom: 15px;
+            color: #2563eb;
+        }
+
+        .form-group{
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        input{
+            flex: 1;
+            min-width: 180px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button{
+            padding: 10px 20px;
+            border: none;
+            background: #2563eb;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover{
+            background: #1d4ed8;
+        }
+
+        table{
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table th{
+            background: #2563eb;
+            color: white;
+            padding: 12px;
+        }
+
+        table td{
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        table tr:hover{
+            background: #f1f5f9;
+        }
+
+        .delete-btn{
+            background: crimson;
+        }
+
+        .delete-btn:hover{
+            background: darkred;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<h1>✈ Flight Management System</h1>
+
+<!-- Add Flight -->
+<div class="container">
+
+    <h2>Add Flight</h2>
+
+    <div class="form-group">
+
+        <input type="number" id="code" placeholder="Flight Code">
+
+        <input type="text" id="carrier" placeholder="Carrier">
+
+        <input type="text" id="source" placeholder="Source">
+
+        <input type="text" id="destination" placeholder="Destination">
+
+        <input type="number" id="cost" placeholder="Cost">
+
+        <button onclick="addFlight()">Add Flight</button>
+
+    </div>
+
+</div>
+
+<!-- Search By Code -->
+<div class="container">
+
+    <h2>Search Flight By Code</h2>
+
+    <div class="form-group">
+
+        <input type="number" id="searchCode" placeholder="Enter Flight Code">
+
+        <button onclick="getFlightByCode()">Search</button>
+
+    </div>
+
+</div>
+
+<!-- Search By Carrier -->
+<div class="container">
+
+    <h2>Search By Carrier</h2>
+
+    <div class="form-group">
+
+        <input type="text" id="searchCarrier" placeholder="Carrier">
+
+        <button onclick="getFlightByCarrier()">Search</button>
+
+    </div>
+
+</div>
+
+<!-- Search By Route -->
+<div class="container">
+
+    <h2>Search By Route</h2>
+
+    <div class="form-group">
+
+        <input type="text" id="searchSource" placeholder="Source">
+
+        <input type="text" id="searchDestination" placeholder="Destination">
+
+        <button onclick="getFlightByRoute()">Search</button>
+
+    </div>
+
+</div>
+
+<!-- Search By Price -->
+<div class="container">
+
+    <h2>Search By Price Range</h2>
+
+    <div class="form-group">
+
+        <input type="number" id="minPrice" placeholder="Minimum Price">
+
+        <input type="number" id="maxPrice" placeholder="Maximum Price">
+
+        <button onclick="getFlightByPrice()">Search</button>
+
+    </div>
+
+</div>
+
+<!-- Delete Flight -->
+<div class="container">
+
+    <h2>Delete Flight</h2>
+
+    <div class="form-group">
+
+        <input type="number" id="deleteCode" placeholder="Enter Flight Code">
+
+        <button class="delete-btn" onclick="deleteFlight()">
+            Delete Flight
+        </button>
+
+    </div>
+
+</div>
+
+<!-- All Flights -->
+<div class="container">
+
+    <h2>All Flights</h2>
+
+    <button onclick="getAllFlights()">
+        Load All Flights
+    </button>
+
+    <table>
+
+        <thead>
+
+        <tr>
+            <th>Code</th>
+            <th>Carrier</th>
+            <th>Source</th>
+            <th>Destination</th>
+            <th>Cost</th>
+        </tr>
+
+        </thead>
+
+        <tbody id="flightTable">
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<script>
+
+    const BASE_URL = "http://localhost:8080/api/v1/flights";
+
+    // Add Flight
+    async function addFlight(){
+
+        const flight = {
+
+            code: document.getElementById("code").value,
+            carrier: document.getElementById("carrier").value,
+            source: document.getElementById("source").value,
+            destination: document.getElementById("destination").value,
+            cost: document.getElementById("cost").value
+        };
+
+        const response = await fetch(BASE_URL, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(flight)
+        });
+
+        if(response.ok){
+
+            alert("Flight Added Successfully");
+
+            getAllFlights();
+        }
+        else{
+
+            alert("Failed To Add Flight");
+        }
+    }
+
+    // Get Flight By Code
+    async function getFlightByCode(){
+
+        const code = document.getElementById("searchCode").value;
+
+        const response = await fetch(
+            BASE_URL + "/flight/" + code
+        );
+
+        const data = await response.json();
+
+        displayFlights([data]);
+    }
+
+    // Get Flight By Carrier
+    async function getFlightByCarrier(){
+
+        const carrier = document.getElementById("searchCarrier").value;
+
+        const response = await fetch(
+            BASE_URL + "/carrier/" + carrier
+        );
+
+        const data = await response.json();
+
+        displayFlights(data);
+    }
+
+    // Get Flight By Route
+    async function getFlightByRoute(){
+
+        const source =
+            document.getElementById("searchSource").value;
+
+        const destination =
+            document.getElementById("searchDestination").value;
+
+        const response = await fetch(
+
+            BASE_URL +
+            "/route?source=" +
+            source +
+            "&destination=" +
+            destination
+        );
+
+        const data = await response.json();
+
+        displayFlights(data);
+    }
+
+    // Get Flight By Price
+    async function getFlightByPrice(){
+
+        const min =
+            document.getElementById("minPrice").value;
+
+        const max =
+            document.getElementById("maxPrice").value;
+
+        const response = await fetch(
+
+            BASE_URL +
+            "/price?min=" +
+            min +
+            "&max=" +
+            max
+        );
+
+        const data = await response.json();
+
+        displayFlights(data);
+    }
+
+    // Delete Flight
+    async function deleteFlight(){
+
+        const code =
+            document.getElementById("deleteCode").value;
+
+        const response = await fetch(
+
+            BASE_URL + "/flight/" + code,
+
+            {
+                method: "DELETE"
+            }
+        );
+
+        if(response.ok){
+
+            alert("Flight Deleted Successfully");
+
+            getAllFlights();
+        }
+        else{
+
+            alert("Flight Not Found");
+        }
+    }
+
+    // Get All Flights
+    async function getAllFlights(){
+
+        const response = await fetch(BASE_URL);
+
+        const data = await response.json();
+
+        displayFlights(data);
+    }
+
+    // Display Flights
+    function displayFlights(flights){
+
+        const table =
+            document.getElementById("flightTable");
+
+        table.innerHTML = "";
+
+        flights.forEach(flight => {
+
+            table.innerHTML += `
+
+            <tr>
+
+                <td>${flight.code}</td>
+
+                <td>${flight.carrier}</td>
+
+                <td>${flight.source}</td>
+
+                <td>${flight.destination}</td>
+
+                <td>${flight.cost}</td>
+
+            </tr>
+
+            `;
+        });
+    }
+
+</script>
+
+</body>
+</html>
